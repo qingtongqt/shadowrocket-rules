@@ -3,7 +3,7 @@ Personal Shadowrocket configuration and routing rules
 
 ## OpenClash 自动覆写模块
 
-只维护 `Direct-Final.conf`。`Shadowrocket-Rules.conf` 是自动生成文件，不要手改。
+只维护 `Direct-Final.conf`。`OpenClash-Rules.conf` 是自动生成文件，不要手改。
 提取 `[Rule]`，保留顺序、注释和空行；`PROXY` → `Residential`，
 `FINAL` → `MATCH`；`DIRECT`、`REJECT` 保持不变。
 直连 `IP-CIDR`、`IP-CIDR6`、`GEOIP` 补充 `no-resolve`，已有选项不重复添加。
@@ -13,7 +13,7 @@ Personal Shadowrocket configuration and routing rules
 订阅链接：
 
 ```text
-https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/Shadowrocket-Rules.conf
+https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/OpenClash-Rules.conf
 ```
 
 在 OpenClash 的 **Overwrite Edit → New Module** 添加：
@@ -21,7 +21,7 @@ https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/Shadowrocke
 | 设置 | 值 |
 | --- | --- |
 | Module Type | Subscribe Link |
-| Module Name | Shadowrocket-Rules |
+| Module Name | OpenClash-Rules |
 | URL | 上面的原始文件链接 |
 | Config File | 当前使用的机场配置 |
 | Enable | 开启 |

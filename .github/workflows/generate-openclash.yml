@@ -11,7 +11,7 @@ on:
   pull_request:
     paths:
       - Direct-Final.conf
-      - Shadowrocket-Rules.conf
+      - OpenClash-Rules.conf
       - scripts/generate_openclash.py
       - tests/test_generate_openclash.py
       - .github/workflows/generate-openclash.yml
@@ -42,7 +42,7 @@ jobs:
           python scripts/generate_openclash.py --check
       - name: Validate YAML payload
         run: |
-          ruby -ryaml -e 'doc = YAML.safe_load(File.read("Shadowrocket-Rules.conf").delete_prefix("[YAML]\n")); abort "Invalid module" unless doc.keys == ["rules!"] && doc["rules!"].all? { |rule| rule.is_a?(String) }'
+          ruby -ryaml -e 'doc = YAML.safe_load(File.read("OpenClash-Rules.conf").delete_prefix("[YAML]\n")); abort "Invalid module" unless doc.keys == ["rules!"] && doc["rules!"].all? { |rule| rule.is_a?(String) }'
       - name: Publish changed module
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -50,7 +50,7 @@ jobs:
           REF_PROTECTED: ${{ github.ref_protected }}
         run: |
           set -euo pipefail
-          git add -- Shadowrocket-Rules.conf
+          git add -- OpenClash-Rules.conf
           if git diff --cached --quiet; then
             echo "Module is already up to date."
             exit 0

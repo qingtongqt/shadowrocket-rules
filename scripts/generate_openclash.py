@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Direct-Final.conf"
-OUTPUT = ROOT / "Shadowrocket-Rules.conf"
+OUTPUT = ROOT / "OpenClash-Rules.conf"
 IP_TYPES = {"IP-CIDR", "IP-CIDR6", "GEOIP"}
 SUPPORTED = IP_TYPES | {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "FINAL"}
 
@@ -73,7 +73,7 @@ def main():
     generated = convert(SOURCE.read_text(encoding="utf-8"))
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_bytes() != generated.encode("utf-8"):
-            parser.exit(1, "Shadowrocket-Rules.conf is stale; run scripts/generate_openclash.py\n")
+            parser.exit(1, "OpenClash-Rules.conf is stale; run scripts/generate_openclash.py\n")
     else:
         OUTPUT.write_bytes(generated.encode("utf-8"))
     print(f"Validated {sum(line.startswith('  - ') for line in generated.splitlines())} rules")
