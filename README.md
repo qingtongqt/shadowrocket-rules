@@ -1,2 +1,59 @@
 # shadowrocket-rules
 Personal Shadowrocket configuration and routing rules
+
+## OpenClash 自动覆写模块
+
+只维护 `Direct-Final.conf`。`Shadowrocket-Rules.conf` 是自动生成文件，不要手改。
+提取 `[Rule]`，保留顺序、注释和空行；`PROXY` → `Residential`，
+`FINAL` → `MATCH`；`DIRECT`、`REJECT` 保持不变。
+直连 `IP-CIDR`、`IP-CIDR6`、`GEOIP` 补充 `no-resolve`，已有选项不重复添加。
+这会使 GEOIP 不再主动解析尚未解析的域名，本身不保证 DNS 不泄露。
+不复制 `[General]`、`[Host]`、`[URL Rewrite]`。
+
+订阅链接：
+
+```text
+https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/Shadowrocket-Rules.conf
+```
+
+在 OpenClash 的 **Overwrite Edit → New Module** 添加：
+
+| 设置 | 值 |
+| --- | --- |
+| Module Type | Subscribe Link |
+| Module Name | Shadowrocket-Rules |
+| URL | 上面的原始文件链接 |
+| Config File | 当前使用的机场配置 |
+| Enable | 开启 |
+
+保留本地 `Residential` 模块及同名代理组，移除该模块中的旧 `rules!`。
+禁用旧的手动规则模块，避免重复覆盖；让 Residential 模块先应用，规则模块后应用。
+本模块使用 `[YAML]` / `rules!` 完全替换原有规则，运行模式使用 **Rule**。
+保存后更新订阅模块、重启 OpenClash，检查 Dashboard 规则末尾为 `MATCH,Residential`。
+若版本提供模块自动更新选项，可设为每天一次；GitHub 自动生成不等于路由器已自动拉取。
+住宅节点地址、密码仍只保存在路由器本地。
+
+## 自动化与验证
+
+`main` 上修改源文件、生成器、测试或工作流时自动运行；也可在 Actions 的
+**Generate OpenClash module → Run workflow** 手动触发（选择 main）。
+PR 只测试和生成，不向仓库写入。输出未变化不提交；输出文件不在 push 路径过滤中，
+加上 GitHub 默认令牌的事件限制，避免生成提交循环触发。
+
+默认分支允许写入时直接提交产物；分支受保护或直接推送失败时创建更新分支及 PR，
+不强制推送、不绕过保护。需允许 Actions 运行，并允许 `GITHUB_TOKEN` 写入内容；
+PR 回退还需 Settings → Actions → General → Workflow permissions 中开启
+**Allow GitHub Actions to create and approve pull requests**。若组织策略禁止这些权限，
+工作流会报错，产物不会静默发布。机器人创建的 PR 可能不会自动触发新的工作流，
+其生成验证已在原运行中执行；若保护规则要求 PR 检查，需按仓库策略触发检查。
+
+本地验证（Python 3.9+，生成器无第三方依赖）：
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 scripts/generate_openclash.py
+python3 scripts/generate_openclash.py --check
+```
+
+生成器遇到不支持的规则类型、策略、选项，缺少 FINAL 或 FINAL 后还有规则时失败，
+不会以不完整结果覆盖文件。新增规则类型前请扩展生成器和测试。
