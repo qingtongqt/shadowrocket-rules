@@ -11,7 +11,7 @@ spec.loader.exec_module(generator)
 class ConversionTests(unittest.TestCase):
     def test_order_comments_sections_and_policies(self):
         source = "\ufeff[General]\r\nskip = yes\r\n[Rule]\r\n# 中文 PROXY\r\nDOMAIN,proxy.example,PROXY # keep\r\n\r\nDOMAIN-SUFFIX,blocked.test,REJECT\r\nFINAL,PROXY\r\n[Host]\r\nlocalhost = 127.0.0.1\r\n"
-        self.assertEqual(generator.convert(source), '[YAML]\nrules!:\n  # 中文 PROXY\n  - "DOMAIN,proxy.example,Residential" # keep\n\n  - "DOMAIN-SUFFIX,blocked.test,REJECT"\n  - "MATCH,Residential"\n')
+        self.assertEqual(generator.convert(source), '[YAML]\nrules!:\n  # 中文 PROXY\n  - "DOMAIN,proxy.example,PROXY" # keep\n\n  - "DOMAIN-SUFFIX,blocked.test,REJECT"\n  - "MATCH,PROXY"\n')
 
     def test_no_resolve_only_for_direct_and_no_duplicates(self):
         for kind, value in [("IP-CIDR", "10.0.0.0/8"), ("IP-CIDR6", "fc00::/7"), ("GEOIP", "CN")]:
@@ -20,6 +20,7 @@ class ConversionTests(unittest.TestCase):
                 self.assertIn(f'{kind},{value},DIRECT,no-resolve"', result)
                 self.assertEqual(result.count("no-resolve"), 1)
             result = generator.convert(f"[Rule]\n{kind},{value},PROXY\nFINAL,DIRECT\n")
+            self.assertIn(f'"{kind},{value},PROXY"', result)
             self.assertNotIn("no-resolve", result)
             self.assertIn('"MATCH,DIRECT"', result)
 
@@ -39,9 +40,6 @@ class ConversionTests(unittest.TestCase):
             if not line or line.startswith("#"):
                 continue
             fields = line.split(",")
-            index = 1 if fields[0] == "FINAL" else 2
-            if fields[index] == "PROXY":
-                fields[index] = "Residential"
             if fields[0] == "FINAL":
                 fields[0] = "MATCH"
             elif fields[0] in generator.IP_TYPES and fields[2] == "DIRECT" and len(fields) == 3:
@@ -50,7 +48,7 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertEqual([line[2:] for line in generated.splitlines() if line.startswith("  #")],
                          [line for line in section.splitlines() if line.startswith("#")])
-        self.assertEqual(actual[-1], "MATCH,Residential")
+        self.assertEqual(actual[-1], "MATCH,PROXY")
 
 
 if __name__ == "__main__":

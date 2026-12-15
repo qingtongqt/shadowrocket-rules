@@ -4,8 +4,8 @@ Personal Shadowrocket configuration and routing rules
 ## OpenClash 自动覆写模块
 
 只维护 `Direct-Final.conf`。`OpenClash-Rules.conf` 是自动生成文件，不要手改。
-提取 `[Rule]`，保留顺序、注释和空行；`PROXY` → `Residential`，
-`FINAL` → `MATCH`；`DIRECT`、`REJECT` 保持不变。
+提取 `[Rule]`，保留顺序、注释、空行和原策略名（`PROXY`、`DIRECT`、`REJECT`）。
+将 `FINAL` 转为 `MATCH`，例如 `FINAL,PROXY` 生成 `MATCH,PROXY`。
 直连 `IP-CIDR`、`IP-CIDR6`、`GEOIP` 补充 `no-resolve`，已有选项不重复添加。
 这会使 GEOIP 不再主动解析尚未解析的域名，本身不保证 DNS 不泄露。
 不复制 `[General]`、`[Host]`、`[URL Rewrite]`。
@@ -26,10 +26,25 @@ https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/OpenClash-R
 | Config File | 当前使用的机场配置 |
 | Enable | 开启 |
 
-保留本地 `Residential` 模块及同名代理组，移除该模块中的旧 `rules!`。
-禁用旧的手动规则模块，避免重复覆盖；让 Residential 模块先应用，规则模块后应用。
-本模块使用 `[YAML]` / `rules!` 完全替换原有规则，运行模式使用 **Rule**。
-保存后更新订阅模块、重启 OpenClash，检查 Dashboard 规则末尾为 `MATCH,Residential`。
+**从旧版迁移时，先在本地添加 `PROXY` 策略组，再更新规则订阅。** 缺少同名策略组会导致配置加载失败。
+在本地 `VPS.conf` 的现有 `proxy-groups!` 列表中追加以下条目，保留 `Residential` 和 `Front-Proxy`。
+
+```yaml
+  - name: PROXY
+    type: select
+    proxies:
+      - Residential
+    include-all: true
+    exclude-type: direct
+```
+
+在 **Rule** 模式下，`PROXY` 可直接选单个节点。选 `Residential` 时沿用住宅组的选择，
+只有带 `dialer-proxy` 的节点才使用 `Front-Proxy`。未配置住宅组时去掉示例中的 `proxies` 列表。
+保留内置 `GLOBAL`，全局模式单独选择出口。
+
+让本地策略组模块先应用，订阅规则模块后应用。禁用其他覆盖 `rules!` 的模块。
+本模块使用 `[YAML]` / `rules!` 完全替换原有规则。
+更新订阅并重新加载 OpenClash 后，检查 Dashboard 规则末尾为 `MATCH,PROXY`。
 若版本提供模块自动更新选项，可设为每天一次；GitHub 自动生成不等于路由器已自动拉取。
 住宅节点地址、密码仍只保存在路由器本地。
 

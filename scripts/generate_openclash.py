@@ -51,8 +51,6 @@ def convert(source: str) -> str:
             network = ipaddress.ip_network(fields[1], strict=False)
             if network.version != (4 if kind == "IP-CIDR" else 6):
                 raise ValueError(f"Line {number}: wrong IP version")
-        if fields[policy_index] == "PROXY":
-            fields[policy_index] = "Residential"
         if kind == "FINAL":
             fields[0] = "MATCH"
             final = True
