@@ -41,27 +41,24 @@ proxy-groups!:
       - Residential-VPS
       - UR-US
       - Webshare-US
-  - name: Server-Relay
-    type: select
-    proxies:
-      - LA-Residential
   - name: PROXY
     type: select
     proxies:
       - Back-Proxy
-      - Front-Proxy
-      - Server-Relay
+    include-all: true
+    exclude-filter: "^(Residential-VPS|UR-US|Webshare-US)$"
+    exclude-type: direct
 ```
 
-在 **Rule** 模式下，`PROXY` 只提供三个组。切换具体节点时进入对应的子组。
+在 **Rule** 模式下，直接在 `PROXY` 选择出口。
 
-| PROXY 选项 | 用途 | 配置要求 |
-| --- | --- | --- |
-| Back-Proxy | 通过前置节点访问指定出口 | 三个后置节点各自配置 `dialer-proxy: Front-Proxy`，仅加入组不会自动串联 |
-| Front-Proxy | 单独使用机场节点或 LA-DMIT | 排除全部后置节点和 LA-Residential，避免循环或多余中转 |
-| Server-Relay | LA-Residential 由服务器完成中转 | 不配置 `dialer-proxy`，不依赖 Front-Proxy |
+| PROXY 选项 | 实际路径 |
+| --- | --- |
+| Back-Proxy | 在 Front-Proxy 选前置节点，在 Back-Proxy 选后置节点。每个后置节点都需配置 `dialer-proxy: Front-Proxy` |
+| LA-Residential | 由服务器中转至住宅出口，不配置前置代理 |
+| LA-DMIT 或机场节点 | 使用所选节点直接出站 |
 
-新增后置节点时，同时更新后置组成员和 Front-Proxy 的排除列表。
+`Front-Proxy` 仅供后置节点使用。新增后置节点时，将其加入 `Back-Proxy`，并同步更新 `Front-Proxy` 和 `PROXY` 的排除列表。
 内置 `GLOBAL` 可选 `PROXY`，让全局模式沿用同一选择。
 `OpenClash-DNS.conf` 的两条默认 DoH 使用 `#PROXY` 跟随所选出口，节点域名解析和直连 DNS 保持独立。
 从旧版迁移时同时更新 DNS 模块，避免残留 `#Residential`。
