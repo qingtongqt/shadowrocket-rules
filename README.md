@@ -26,21 +26,45 @@ https://raw.githubusercontent.com/qingtongqt/shadowrocket-rules/main/OpenClash-R
 | Config File | 当前使用的机场配置 |
 | Enable | 开启 |
 
-**从旧版迁移时，先在本地添加 `PROXY` 策略组，再更新规则订阅。** 缺少同名策略组会导致配置加载失败。
-在本地 `VPS.conf` 的现有 `proxy-groups!` 列表中追加以下条目，保留 `Residential` 和 `Front-Proxy`。
+**先在本地 VPS.conf 中定义策略组，再更新规则和 DNS 订阅。** 下面的示例替换原有的 `proxy-groups!` 部分，保留本地 `proxies+` 和节点凭据。节点名称须与本地配置一致。
 
 ```yaml
+proxy-groups!:
+  - name: Front-Proxy
+    type: select
+    include-all: true
+    exclude-filter: "^(Residential-VPS|UR-US|Webshare-US|LA-Residential)$"
+    exclude-type: direct
+  - name: 后置Proxy
+    type: select
+    proxies:
+      - Residential-VPS
+      - UR-US
+      - Webshare-US
+  - name: Server-Relay
+    type: select
+    proxies:
+      - LA-Residential
   - name: PROXY
     type: select
     proxies:
-      - Residential
-    include-all: true
-    exclude-type: direct
+      - 后置Proxy
+      - Front-Proxy
+      - Server-Relay
 ```
 
-在 **Rule** 模式下，`PROXY` 可直接选单个节点。选 `Residential` 时沿用住宅组的选择，
-只有带 `dialer-proxy` 的节点才使用 `Front-Proxy`。未配置住宅组时去掉示例中的 `proxies` 列表。
-保留内置 `GLOBAL`，全局模式单独选择出口。
+在 **Rule** 模式下，`PROXY` 只提供三个组。切换具体节点时进入对应的子组。
+
+| PROXY 选项 | 用途 | 配置要求 |
+| --- | --- | --- |
+| 后置Proxy | 通过前置节点访问指定出口 | 三个后置节点各自配置 `dialer-proxy: Front-Proxy`，仅加入组不会自动串联 |
+| Front-Proxy | 单独使用机场节点或 LA-DMIT | 排除全部后置节点和 LA-Residential，避免循环或多余中转 |
+| Server-Relay | LA-Residential 由服务器完成中转 | 不配置 `dialer-proxy`，不依赖 Front-Proxy |
+
+新增后置节点时，同时更新后置组成员和 Front-Proxy 的排除列表。
+内置 `GLOBAL` 可选 `PROXY`，让全局模式沿用同一选择。
+`OpenClash-DNS.conf` 的两条默认 DoH 使用 `#PROXY` 跟随所选出口，节点域名解析和直连 DNS 保持独立。
+从旧版迁移时同时更新 DNS 模块，避免残留 `#Residential`。
 
 让本地策略组模块先应用，订阅规则模块后应用。禁用其他覆盖 `rules!` 的模块。
 本模块使用 `[YAML]` / `rules!` 完全替换原有规则。
