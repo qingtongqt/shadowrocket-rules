@@ -35,7 +35,7 @@ proxy-groups!:
     include-all: true
     exclude-filter: "^(Residential-VPS|UR-US|Webshare-US|LA-Residential)$"
     exclude-type: direct
-  - name: 后置Proxy
+  - name: Back-Proxy
     type: select
     proxies:
       - Residential-VPS
@@ -48,7 +48,7 @@ proxy-groups!:
   - name: PROXY
     type: select
     proxies:
-      - 后置Proxy
+      - Back-Proxy
       - Front-Proxy
       - Server-Relay
 ```
@@ -57,7 +57,7 @@ proxy-groups!:
 
 | PROXY 选项 | 用途 | 配置要求 |
 | --- | --- | --- |
-| 后置Proxy | 通过前置节点访问指定出口 | 三个后置节点各自配置 `dialer-proxy: Front-Proxy`，仅加入组不会自动串联 |
+| Back-Proxy | 通过前置节点访问指定出口 | 三个后置节点各自配置 `dialer-proxy: Front-Proxy`，仅加入组不会自动串联 |
 | Front-Proxy | 单独使用机场节点或 LA-DMIT | 排除全部后置节点和 LA-Residential，避免循环或多余中转 |
 | Server-Relay | LA-Residential 由服务器完成中转 | 不配置 `dialer-proxy`，不依赖 Front-Proxy |
 
